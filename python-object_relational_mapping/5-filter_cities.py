@@ -1,40 +1,27 @@
 #!/usr/bin/python3
 """
-Lists all cities of a given state (SQL injection free).
-Results are sorted by cities.id in ascending order.
+Lists all cities of a state given as argument
 """
-import MySQLdb
 import sys
-
+import MySQLdb
 
 if __name__ == "__main__":
-    username = sys.argv[1]
-    password = sys.argv[2]
-    database = sys.argv[3]
-    state_name = sys.argv[4]
-
     db = MySQLdb.connect(
         host="localhost",
         port=3306,
-        user=username,
-        passwd=password,
-        db=database
+        user=sys.argv[1],
+        passwd=sys.argv[2],
+        db=sys.argv[3]
     )
-
     cursor = db.cursor()
     cursor.execute(
-        """
-        SELECT cities.name
-        FROM cities
-        JOIN states ON cities.state_id = states.id
-        WHERE states.name = %s
-        ORDER BY cities.id ASC
-        """,
-        (state_name,)
+        "SELECT cities.name "
+        "FROM cities JOIN states ON cities.state_id = states.id "
+        "WHERE states.name = %s "
+        "ORDER BY cities.id ASC",
+        (sys.argv[4],)
     )
-
-    cities = cursor.fetchall()
-    print(", ".join(city[0] for city in cities))
-
+    rows = cursor.fetchall()
+    print(", ".join([row[0] for row in rows]))
     cursor.close()
     db.close()
